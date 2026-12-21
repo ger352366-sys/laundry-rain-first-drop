@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   Canvas,
@@ -655,9 +655,10 @@ function main(): void {
   drawStormCloud(canvas);
   drawFirstRaindrops(canvas);
 
-  const outDir = process.env.MAKEFUN_OUTPUT || '/output';
-  mkdirSync(outDir, { recursive: true, mode: 0o755 });
-  chmodSync(outDir, 0o755);
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR || process.env.MAKEFUN_OUTPUT || '/output';
+  if (!existsSync(outDir)) {
+    mkdirSync(outDir, { recursive: true, mode: 0o755 });
+  }
 
   const outPath = join(outDir, 'entry.png');
   const png = canvas.toPNG();
